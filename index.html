@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridgewell Table · Template</title>
+<style>
+:root{
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* Per-module accent — overridden at runtime from TABLE.theme.accent (see boot()) */
+  --accent:#4F81BD;
+  --accent-hover:#3a6da8;
+  --accent-focus:#7ab0e0;
+  --accent-soft:rgba(79,129,189,.07);
+  --accent-soft2:rgba(79,129,189,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0d1424}
+body{font-family:var(--font-sans);display:flex;align-items:flex-start;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:920px;min-height:580px;font-family:var(--font-sans);background:#1a2744;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;border-radius:4px}
+.screen{display:none;width:100%;min-height:580px}
+.screen.active{display:flex}
+
+/* AVERY SCREENS */
+.avery-screen{flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;background:#1a2744;min-height:580px}
+.avery-photo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);margin:0 auto 1rem;display:block}
+.avery-photo-ph{width:90px;height:90px;border-radius:50%;background:#2d3f6e;border:3px solid var(--accent);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;color:#a0b4cc;font-size:.7rem;text-align:center}
+.avery-label{color:#a0b4cc;font-size:.75rem;letter-spacing:.06em;margin-bottom:.2rem}
+.avery-title{color:#fff;font-size:1.15rem;font-weight:600;margin-bottom:.2rem}
+.avery-sub{color:#7a90b0;font-size:.8rem;margin-bottom:1.2rem}
+.avery-quote{color:#d0dcea;font-size:.9rem;line-height:1.8;max-width:500px;margin:0 auto .9rem;font-style:italic}
+.avery-body{color:#b0c4d8;font-size:.83rem;line-height:1.75;max-width:500px;margin:0 auto 1.5rem}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:.65rem 1.8rem;font-size:.9rem;cursor:pointer;font-weight:500;transition:background .15s}
+.btn-primary:hover,.btn-primary:focus{background:var(--accent-hover);outline:2px solid var(--accent-focus);outline-offset:2px}
+
+/* AUDIO BAR */
+.audio-wrap{display:flex;align-items:center;gap:.6rem;max-width:360px;margin:0 auto 1.1rem}
+.audio-play{width:32px;height:32px;border-radius:50%;background:var(--accent);border:2px solid transparent;cursor:pointer;color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.audio-play:hover,.audio-play:focus{background:var(--accent-hover);outline:2px solid var(--accent-focus);outline-offset:2px}
+.audio-track{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;cursor:pointer;position:relative}
+.audio-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .25s linear}
+.audio-time{color:#7a90b0;font-size:.7rem;min-width:34px;text-align:right}
+.audio-error{color:#e07a7a;font-size:.72rem;margin-top:.3rem;display:none}
+.transcript-btn{background:none;border:1px solid #3a5070;color:#7a90b0;border-radius:6px;padding:.3rem .7rem;font-size:.72rem;cursor:pointer;margin-top:.4rem}
+.transcript-btn:hover,.transcript-btn:focus{border-color:var(--accent);color:#a0c0e0;outline:2px solid var(--accent);outline-offset:2px}
+.transcript-box{background:#0d1a30;border:1px solid #2d3f6e;border-radius:6px;padding:.75rem 1rem;font-size:.78rem;color:#b0c4d8;line-height:1.65;max-width:500px;margin:.5rem auto 0;text-align:left;display:none}
+
+/* HUB */
+.hub-screen{flex-direction:column;align-items:center;justify-content:center;padding:1.8rem 1rem;background:#1a2744;min-height:580px;position:relative}
+.hub-title{color:#fff;font-size:1rem;font-weight:600;margin-bottom:.25rem}
+.hub-sub{color:#7a90b0;font-size:.78rem;margin-bottom:.9rem;text-align:center}
+.prog-wrap{width:100%;max-width:500px;height:5px;background:#2d3f6e;border-radius:3px;margin-bottom:.35rem}
+.prog-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+.prog-label{color:#7a90b0;font-size:.72rem;margin-bottom:1.4rem}
+.char-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;width:100%;max-width:640px}
+@media(max-width:600px){.char-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:380px){.char-grid{grid-template-columns:repeat(2,1fr)}}
+.char-card{border-radius:10px;padding:.85rem .5rem;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid transparent;position:relative}
+.char-card:hover:not(.done),.char-card:focus:not(.done){transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,.4);outline:none}
+.char-card:focus:not(.done){outline:2px solid #fff;outline-offset:2px}
+.char-card.done{opacity:.5;cursor:default}
+.char-avatar{width:48px;height:48px;border-radius:50%;margin:0 auto .45rem;object-fit:cover;border:2px solid rgba(255,255,255,.25);display:block}
+.char-avatar-ph{width:48px;height:48px;border-radius:50%;margin:0 auto .45rem;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;font-size:.85rem;border:2px solid rgba(255,255,255,.2)}
+.char-name{font-size:.74rem;font-weight:600;color:#fff}
+.char-role{font-size:.63rem;color:rgba(255,255,255,.5);margin-top:.1rem;line-height:1.3}
+.done-badge{position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:.6rem;display:flex;align-items:center;justify-content:center}
+.reset-btn{margin-top:1.5rem;background:none;border:1px solid #3a5070;color:#7a90b0;border-radius:6px;padding:.4rem 1rem;font-size:.75rem;cursor:pointer}
+.reset-btn:hover,.reset-btn:focus{border-color:var(--accent);color:#a0c0e0;outline:2px solid var(--accent);outline-offset:2px}
+.debrief-btn{position:absolute;right:1.1rem;bottom:1.1rem;background:#2d3f6e;color:#fff;border:1px solid #43578a;border-radius:8px;padding:.5rem 1rem;font-size:.78rem;font-weight:500;cursor:pointer}
+.debrief-btn:hover{background:#37487a}
+
+/* SPLIT SCREENS */
+.split-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.split-screen{flex-direction:column}}
+.s-left{flex:0 0 48%;position:relative;overflow:hidden;background:#0d1520;min-height:280px}
+@media(max-width:700px){.s-left{flex:0 0 220px}}
+.s-left-img{width:100%;height:100%;object-fit:cover;display:block}
+.s-left-color{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+.char-portrait{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.3);margin-bottom:1rem;display:block}
+.char-portrait-ph{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1.4rem;border:3px solid rgba(255,255,255,.3);margin-bottom:1rem}
+.char-name-large{color:#fff;font-size:1.1rem;font-weight:600;margin-bottom:.2rem}
+.char-role-large{color:rgba(255,255,255,.6);font-size:.78rem}
+
+.bubble{position:absolute;top:.9rem;left:.9rem;right:.9rem;background:rgba(15,25,50,.88);border-left:3px solid var(--accent);color:#d0dcea;border-radius:8px;padding:.6rem .8rem;font-size:.76rem;line-height:1.5;font-style:italic;max-width:240px}
+.family-flag{position:absolute;bottom:.8rem;left:.8rem;background:rgba(150,70,10,.9);border-radius:7px;padding:.5rem .7rem;font-size:.71rem;color:#fff;line-height:1.4;max-width:240px}
+.family-flag strong{display:block;font-size:.65rem;letter-spacing:.04em;margin-bottom:.12rem;opacity:.85}
+
+.s-right{flex:1;background:#edf0f4;padding:1.2rem 1.1rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+.scene-ctx{font-size:.79rem;color:#444;line-height:1.6;margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid #ced3dc}
+.q-label{font-size:.68rem;font-weight:600;color:#888;letter-spacing:.05em;margin-bottom:.3rem;text-transform:uppercase}
+.q-text{font-size:.86rem;font-weight:600;color:#1a2744;line-height:1.5;margin-bottom:.85rem}
+.choices{display:flex;flex-direction:column;gap:.55rem}
+.choice-btn{display:flex;align-items:flex-start;gap:.6rem;background:none;border:2px solid transparent;border-radius:6px;cursor:pointer;text-align:left;padding:.35rem .4rem;transition:border-color .15s}
+.choice-btn:hover,.choice-btn:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+.choice-btn.selected{border-color:var(--accent);background:var(--accent-soft2)}
+.cbullet{width:24px;height:24px;min-width:24px;border-radius:50%;background:#9ab0cc;transition:background .15s;margin-top:1px;flex-shrink:0}
+.choice-btn:hover .cbullet,.choice-btn:focus-visible .cbullet{background:var(--accent)}
+.choice-btn.selected .cbullet{background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+.ctext{font-size:.8rem;color:#222;line-height:1.5}
+
+/* CHAR INTRO SCREEN */
+.char-intro-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.char-intro-screen{flex-direction:column}}
+.ci-audio-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(15,25,50,.92);border-top:2px solid;padding:.6rem .9rem;display:flex;align-items:center;gap:.6rem}
+.ci-play{width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-play:hover,.ci-play:focus{opacity:.85;outline:2px solid #fff;outline-offset:2px}
+.ci-track{flex:1;height:3px;background:rgba(255,255,255,.2);border-radius:2px;cursor:pointer}
+.ci-fill{height:100%;border-radius:2px;width:0%}
+.ci-time{color:rgba(255,255,255,.45);font-size:.66rem;min-width:28px}
+
+/* FEEDBACK */
+.fb-screen{flex-direction:row;min-height:580px}
+@media(max-width:700px){.fb-screen{flex-direction:column}}
+.fb-left{flex:0 0 48%;position:relative;overflow:hidden;background:#0d1520;min-height:240px}
+@media(max-width:700px){.fb-left{flex:0 0 200px}}
+.fb-left-img{width:100%;height:100%;object-fit:cover;display:block}
+.fb-left-color{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.consequence-banner{position:absolute;bottom:0;left:0;right:0;background:rgba(120,20,20,.92);padding:.7rem .9rem;font-size:.74rem;color:#fff;line-height:1.5}
+.consequence-banner strong{display:block;font-size:.64rem;letter-spacing:.04em;margin-bottom:.12rem}
+.avery-interrupt{position:absolute;bottom:0;left:0;right:0;background:rgba(15,25,50,.94);border-top:2px solid var(--accent);padding:.7rem .9rem;font-size:.74rem;color:#d0dcea;line-height:1.5;font-style:italic}
+.avery-interrupt strong{display:block;font-size:.64rem;color:var(--accent);letter-spacing:.04em;margin-bottom:.12rem;font-style:normal}
+.fb-right{flex:1;background:#edf0f4;padding:1.2rem 1.1rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
+.fb-chosen{font-size:.8rem;color:#333;font-weight:500;margin-bottom:.6rem;line-height:1.5;padding:.5rem .7rem;background:#dde2eb;border-radius:6px;border-left:3px solid #9ab0cc}
+.fb-chosen.correct{background:#e7f2da;border-left:4px solid #2f7d1f;color:#234016}
+.fb-chosen.wrong{background:#f7dede;border-left:4px solid #c0392b;color:#5a1f18}
+.fb-chosen.wrong::before{content:'\2717  INCORRECT';display:block;font-size:.6rem;font-weight:700;letter-spacing:.06em;color:#c0392b;margin-bottom:.25rem}
+.fb-chosen.correct::before{content:'\2713  CORRECT';display:block;font-size:.6rem;font-weight:700;letter-spacing:.06em;color:#2f7d1f;margin-bottom:.25rem}
+.fb-lbl{font-size:.68rem;font-weight:600;color:#888;letter-spacing:.05em;margin-bottom:.22rem;text-transform:uppercase}
+.fb-text{font-size:.8rem;color:#333;line-height:1.6;margin-bottom:.7rem}
+.fb-takeaway{font-size:.8rem;font-weight:600;font-style:italic;color:#1D3D0F;line-height:1.6;margin-bottom:.9rem;padding:.5rem .7rem;border-left:3px solid #1D3D0F;background:#eaf3de;border-radius:0 6px 6px 0}
+.fb-actions{display:flex;flex-direction:column;gap:.45rem}
+.fb-btn{display:flex;align-items:center;gap:.6rem;background:none;border:2px solid transparent;border-radius:6px;cursor:pointer;padding:.25rem .35rem;transition:border-color .15s}
+.fb-btn:hover,.fb-btn:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+.fbullet{width:24px;height:24px;min-width:24px;border-radius:50%;background:#9ab0cc;transition:background .15s;flex-shrink:0}
+.fb-btn:hover .fbullet,.fb-btn:focus-visible .fbullet{background:var(--accent)}
+.fb-btn-text{font-size:.8rem;color:#222}
+
+/* LIVE REGION */
+#live-region{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* EXIT */
+.exit-screen{flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem;text-align:center;background:#1a2744;min-height:580px}
+.exit-ring{width:68px;height:68px;border-radius:50%;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:var(--accent);font-size:1.5rem}
+</style>
+</head>
+<body>
+
+<div id="app" role="main">
+<div aria-live="polite" aria-atomic="true" id="live-region"></div>
+
+<!-- INTRO (text filled by boot() from TABLE) -->
+<div class="screen avery-screen active" id="screen-intro" role="region" aria-label="Course introduction">
+  <img class="avery-photo" id="intro-avery-photo" src="assets/avery.png" alt="Dr. Patricia Avery" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <div class="avery-photo-ph" style="display:none">DA</div>
+  <div class="avery-label" id="intro-avery-label"></div>
+  <div class="avery-title" id="intro-title"></div>
+  <div class="avery-sub" id="intro-sub"></div>
+  <div class="audio-wrap" id="aw-intro">
+    <button class="audio-play" id="btn-avery_intro" onclick="toggleAudio('avery_intro')" aria-label="Play Dr. Avery introduction">▶</button>
+    <div class="audio-track" role="progressbar" aria-label="Audio progress" onclick="seekAudio(event,'avery_intro')"><div class="audio-fill" id="fill-avery_intro"></div></div>
+    <span class="audio-time" id="time-avery_intro" aria-live="off">0:00</span>
+  </div>
+  <div class="audio-error" id="err-avery_intro">Audio unavailable — read transcript below</div>
+  <button class="transcript-btn" onclick="toggleTranscript('tr-intro')" aria-expanded="false" aria-controls="tr-intro">Show transcript</button>
+  <div class="transcript-box" id="tr-intro" role="note"></div>
+  <div class="avery-quote" id="intro-quote" style="margin-top:.9rem"></div>
+  <div class="avery-body" id="intro-body"></div>
+  <button class="btn-primary" id="intro-enter" onclick="showHub()" style="margin-top:.5rem">Enter the room →</button>
+</div>
+
+<!-- HUB (title/sub + cards filled by boot()) -->
+<div class="screen hub-screen" id="screen-hub" role="region" aria-label="Character selection">
+  <div class="hub-title" id="hub-title"></div>
+  <div class="hub-sub" id="hub-sub"></div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+  <div class="prog-label" id="prog-label" aria-live="polite">0 of 5 perspectives completed</div>
+  <div class="char-grid" id="char-grid" role="list"></div>
+  <button class="reset-btn" onclick="confirmReset()" aria-label="Reset simulation and start over">↺ Start over</button>
+  <button class="debrief-btn" onclick="show('screen-exit')" aria-label="Skip to Dr. Avery's debrief and finish">Dr. Avery's debrief →</button>
+</div>
+
+<!-- CHAR INTRO -->
+<div class="screen char-intro-screen" id="screen-char-intro" role="region" aria-label="Character introduction">
+  <div class="s-left" id="ci-left">
+    <div class="s-left-color" id="ci-color-panel">
+      <img class="char-portrait" id="ci-portrait" alt="" onerror="this.style.display='none';document.getElementById('ci-portrait-ph').style.display='flex'">
+      <div class="char-portrait-ph" id="ci-portrait-ph" style="display:none"></div>
+      <div class="char-name-large" id="ci-name-large"></div>
+      <div class="char-role-large" id="ci-role-large"></div>
+    </div>
+    <div class="ci-audio-bar" id="ci-bar">
+      <button class="ci-play" id="ci-play-btn" onclick="toggleAudio('char_intro')" aria-label="Play character introduction audio">▶</button>
+      <div class="ci-track" onclick="seekAudio(event,'char_intro')" aria-label="Audio seek bar"><div class="ci-fill" id="fill-char_intro"></div></div>
+      <span class="ci-time" id="time-char_intro">0:00</span>
+    </div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="q-label" id="ci-role-label"></div>
+      <div class="q-text" id="ci-intro-text" style="font-size:.95rem;line-height:1.75;color:#1a2744;font-weight:400"></div>
+      <div class="audio-error" id="err-char_intro" style="color:#c05050;font-size:.74rem;margin-top:.5rem">Audio unavailable</div>
+      <button class="transcript-btn" id="ci-transcript-btn" onclick="toggleTranscript('tr-char')" aria-expanded="false" aria-controls="tr-char" style="margin-top:.6rem">Show transcript</button>
+      <div class="transcript-box" id="tr-char" role="note" style="margin-top:.5rem"></div>
+    </div>
+    <div style="margin-top:1.2rem">
+      <button class="btn-primary" style="background:#1a2744;font-size:.83rem" onclick="goToQ1()">Begin scenario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Q1 -->
+<div class="screen split-screen" id="screen-q1" role="region" aria-label="Question 1">
+  <div class="s-left">
+    <img class="s-left-img" id="q1-scene-img" alt="" onerror="this.style.display='none';document.getElementById('q1-color-panel').style.display='flex'">
+    <video class="s-left-img" id="q1-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="s-left-color" id="q1-color-panel" style="display:none">
+      <img class="char-portrait" id="q1-portrait" alt="">
+      <div class="char-name-large" id="q1-char-name"></div>
+    </div>
+    <div class="bubble" id="q1-bubble"></div>
+    <div class="family-flag" id="q1-family" style="display:none"><strong class="family-tag"></strong><span id="q1-family-text"></span></div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="scene-ctx" id="q1-ctx"></div>
+      <div class="q-label">Question 1 of 2</div>
+      <div class="q-text" id="q1-text"></div>
+      <div class="choices" id="q1-choices" role="group" aria-label="Answer choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FB1 -->
+<div class="screen fb-screen" id="screen-fb1" role="region" aria-label="Feedback">
+  <div class="fb-left">
+    <img class="fb-left-img" id="fb1-scene-img" alt="" onerror="this.style.display='none';document.getElementById('fb1-color').style.display='flex'">
+    <video class="fb-left-img" id="fb1-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="fb-left-color" id="fb1-color" style="display:none;background:#1a2744">
+      <img class="char-portrait" id="fb1-portrait" alt="">
+    </div>
+    <div class="consequence-banner" id="fb1-consequence" style="display:none" role="alert"><strong class="consequence-tag"></strong><span id="fb1-consequence-text"></span></div>
+    <div class="avery-interrupt" id="fb1-avery" style="display:none" role="note"><strong>DR. AVERY</strong><span id="fb1-avery-text"></span></div>
+  </div>
+  <div class="fb-right">
+    <div>
+      <div class="fb-chosen" id="fb1-chosen"></div>
+      <div class="fb-lbl">Feedback</div>
+      <div class="fb-text" id="fb1-text"></div>
+      <div class="fb-takeaway" id="fb1-takeaway" style="display:none" role="note"></div>
+    </div>
+    <div class="fb-actions" id="fb1-actions" role="group" aria-label="Next steps"></div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="screen split-screen" id="screen-q2" role="region" aria-label="Question 2">
+  <div class="s-left">
+    <img class="s-left-img" id="q2-scene-img" alt="" onerror="this.style.display='none';document.getElementById('q2-color-panel').style.display='flex'">
+    <video class="s-left-img" id="q2-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="s-left-color" id="q2-color-panel" style="display:none">
+      <img class="char-portrait" id="q2-portrait" alt="">
+      <div class="char-name-large" id="q2-char-name"></div>
+    </div>
+    <div class="bubble" id="q2-bubble"></div>
+    <div class="family-flag" id="q2-family" style="display:none"><strong class="family-tag"></strong><span id="q2-family-text"></span></div>
+  </div>
+  <div class="s-right">
+    <div>
+      <div class="scene-ctx" id="q2-ctx"></div>
+      <div class="q-label">Question 2 of 2</div>
+      <div class="q-text" id="q2-text"></div>
+      <div class="choices" id="q2-choices" role="group" aria-label="Answer choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FB2 -->
+<div class="screen fb-screen" id="screen-fb2" role="region" aria-label="Feedback">
+  <div class="fb-left">
+    <img class="fb-left-img" id="fb2-scene-img" alt="" onerror="this.style.display='none';document.getElementById('fb2-color').style.display='flex'">
+    <video class="fb-left-img" id="fb2-scene-vid" style="display:none" muted loop playsinline aria-hidden="true"></video>
+    <div class="fb-left-color" id="fb2-color" style="display:none;background:#1a2744">
+      <img class="char-portrait" id="fb2-portrait" alt="">
+    </div>
+    <div class="consequence-banner" id="fb2-consequence" style="display:none" role="alert"><strong class="consequence-tag"></strong><span id="fb2-consequence-text"></span></div>
+    <div class="avery-interrupt" id="fb2-avery" style="display:none" role="note"><strong>DR. AVERY</strong><span id="fb2-avery-text"></span></div>
+  </div>
+  <div class="fb-right">
+    <div>
+      <div class="fb-chosen" id="fb2-chosen"></div>
+      <div class="fb-lbl">Feedback</div>
+      <div class="fb-text" id="fb2-text"></div>
+      <div class="fb-takeaway" id="fb2-takeaway" style="display:none" role="note"></div>
+    </div>
+    <div class="fb-actions" id="fb2-actions" role="group" aria-label="Next steps"></div>
+  </div>
+</div>
+
+<!-- EXIT / DEBRIEF (filled by boot()) -->
+<div class="screen exit-screen" id="screen-exit" role="region" aria-label="Simulation complete">
+  <div class="exit-ring" aria-hidden="true">✓</div>
+  <div class="avery-label" id="exit-avery-label" style="color:#7a90b0;margin-bottom:.3rem">DR. PATRICIA AVERY</div>
+  <div class="avery-title" id="exit-title" style="color:#fff;margin-bottom:.3rem"></div>
+  <div class="avery-sub" id="exit-sub" style="margin-bottom:.9rem"></div>
+  <div class="audio-wrap">
+    <button class="audio-play" id="btn-avery_exit" onclick="toggleAudio('avery_exit')" aria-label="Play Dr. Avery closing remarks">▶</button>
+    <div class="audio-track" onclick="seekAudio(event,'avery_exit')" aria-label="Audio progress"><div class="audio-fill" id="fill-avery_exit"></div></div>
+    <span class="audio-time" id="time-avery_exit">0:00</span>
+  </div>
+  <div class="audio-error" id="err-avery_exit">Audio unavailable — read transcript below</div>
+  <button class="transcript-btn" onclick="toggleTranscript('tr-exit')" aria-expanded="false" aria-controls="tr-exit">Show transcript</button>
+  <div class="transcript-box" id="tr-exit" role="note"></div>
+  <div class="avery-review" style="max-width:580px;margin:1.4rem auto 0;text-align:left">
+    <div id="exit-lessons-intro" style="color:#7a90b0;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.7rem;text-align:center"></div>
+    <div id="exit-lessons" style="display:flex;flex-direction:column;gap:.6rem"></div>
+  </div>
+  <div class="avery-body" id="exit-body" style="margin-top:1.3rem"></div>
+  <div style="max-width:520px;margin:1.5rem auto 0;display:flex;align-items:center;gap:.6rem;justify-content:center;padding:.7rem 1rem;background:rgba(79,168,92,.12);border:1px solid rgba(79,168,92,.4);border-radius:10px">
+    <span aria-hidden="true" style="color:#6fc47a;font-size:1rem;flex-shrink:0">✓</span>
+    <span style="color:#cdeacf;font-size:.82rem;line-height:1.5"><strong style="color:#fff" id="exit-completion"></strong> Continue in your lesson when you're ready.</span>
+  </div>
+  <div style="display:flex;gap:.8rem;margin-top:1.2rem;flex-wrap:wrap;justify-content:center">
+    <button class="btn-primary" onclick="confirmReset()">↺ Start over</button>
+    <button class="btn-primary" style="background:#2d3f6e" onclick="showHub()">Review hub</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ============================================================================
+   ███  EDIT EVERYTHING IN THIS "TABLE" OBJECT TO MAKE A NEW BRIDGEWELL TABLE ███
+   ----------------------------------------------------------------------------
+   The engine below reads ONLY from TABLE. To build another module:
+     1. Copy this whole file.
+     2. Edit the fields in TABLE (title, accent, intro, the 5 team members, debrief).
+     3. Drop the matching images/audio into  assets/  (see TEMPLATE_GUIDE.md).
+     4. Deploy to its own GitHub repo + Pages, embed the URL in Rise.
+   The Bridgewell team (names, colors, portraits) and the Rivera-Washington
+   family are CANON — keep them consistent across every table.
+   ========================================================================== */
+const TABLE = {
+  "meta": {
+    "title": "What Is the Plan?",
+    "moduleLabel": "Module 7 · ALH 4105 · Plan: Prevention Strategy",
+    "hubTitle": "The Bridgewell Table",
+    "hubSub": "Sit with each clinician and one member of the Rivera-Washington family — build the five parts of the prevention plan, from mission to logic model.",
+    "completion": "You've completed Module 7 — Prevention Strategy. Section IV of your portfolio has begun.",
+    "familyTag": "RIVERA-WASHINGTON FAMILY"
+  },
+  "theme": {
+    "accent": "#B5763A"
+  },
+  "avery": {
+    "label": "DR. PATRICIA AVERY · BRIDGEWELL COMMUNITY HEALTH",
+    "portrait": "assets/avery.png",
+    "intro": {
+      "quote": "\"Assessment describes a problem. Planning proposes a solution. The shift is harder than it sounds — it means you stop gathering information and start making commitments you can be held to.\"",
+      "bodyHtml": "For six weeks you have been an analyst. You named <em>who is most at risk and why</em> (Module 3), <em>what to screen for and when</em> (Module 4), the <em>genetic and developmental modifiers</em> that sharpen every decision (Module 5), and the <em>visual algorithm</em> that maps the logic (Module 6). Your Assess section is sealed.<br><br>This week the question changes. Not <em>who is at risk?</em> — but <strong>what will we do, for whom, by how much, and by when?</strong> That is the MAP-IT <strong>Plan</strong> phase, and it needs a different kind of document. An assessment <em>describes</em> a situation. A program plan <em>proposes a solution</em> — specific enough that someone else could implement it, evaluate it, and fund it.<br><br>A plan has a hierarchy, each level more specific than the one above: <strong>Mission &rarr; Goals &rarr; Objectives &rarr; Strategies &rarr; Logic model</strong>. “We will improve health outcomes” is not a goal. “Increase diabetes screening among adults 40&ndash;65 in Riverside Flats by 20% within 12 months” is a goal. That difference is the difference between a prevention strategy and a prevention wish list.<br><br>And prevention is not one thing. You will plan across <strong>three levels</strong> &mdash; <em>primary</em> (prevent onset), <em>secondary</em> (detect early), <em>tertiary</em> (manage the diagnosis). Two tools keep you honest: the <strong>PEARL test</strong>, which catches a strategy that will fail before it fails, and the <strong>logic model</strong>, which proves your activities can actually produce your outcomes.<br><br>My team each takes one member of the Rivera-Washington family. Sit with each clinician and help build their piece of the plan &mdash; the part you'll be held accountable for.",
+      "transcript": "For six weeks you have been an analyst. You named who is most at risk and why in Module 3, what to screen for and when in Module 4, the genetic and developmental modifiers in Module 5, and the visual algorithm that maps the logic in Module 6. Your Assess section is sealed. This week the question changes. Not who is at risk, but what will we do, for whom, by how much, and by when? That is the MAP-IT Plan phase, and it needs a different kind of document. An assessment describes a situation. A program plan proposes a solution, specific enough that someone else could implement it, evaluate it, and fund it. A plan has a hierarchy, each level more specific than the one above: mission, goals, objectives, strategies, logic model. We will improve health outcomes is not a goal. Increase diabetes screening among adults 40 to 65 in Riverside Flats by 20 percent within 12 months is a goal. And prevention is not one thing. You will plan across three levels: primary prevents onset, secondary detects early, tertiary manages the diagnosis. Two tools keep you honest: the PEARL test, which catches a strategy that will fail before it fails, and the logic model, which proves your activities can actually produce your outcomes. My team each takes one member of the Rivera-Washington family. Sit with each clinician and help build their piece of the plan.",
+      "audio": "assets/audio/avery_intro_m7.mp3"
+    },
+    "debrief": {
+      "title": "Dr. Avery's Debrief",
+      "sub": "Module 7 · What Is the Plan?",
+      "lessonsIntro": "Five pieces — mission, goals, objectives, strategies, logic model — and a plan that didn't exist this morning",
+      "bodyHtml": "Five pieces &mdash; mission, goals, objectives, strategies, logic model &mdash; and a plan that didn't exist this morning. Notice what made it real: a mission that states a <strong>result</strong>, goals with an <strong>audience and a number and a deadline</strong>, objectives that separate <strong>what you do</strong> from <strong>what changes</strong>, strategies run through <strong>PEARL</strong> until the weak dimension was fixed rather than ignored, and a <strong>logic model</strong> whose chain actually holds from inputs to impact &mdash; across all three prevention levels.<br><br>Now build it for your own population. Your <strong>Prevention Strategy Draft</strong> is the first artifact of Section IV: a mission statement, two or three goals across at least two prevention levels, SMART objectives labeled by type, two PEARL-tested strategies with evidence, and a logic model that connects back to your Module 3&ndash;6 work. You are not starting over &mdash; you are building forward from everything you already assessed.<br><br>Planning is harder than assessing because it asks for commitments, not observations. But a specific plan is the only kind that gets funded, implemented, and evaluated. In Module 8 we add the behavior-change engine underneath it &mdash; PRECEDE-PROCEED. For now: name what will change, in whom, by how much, by when.",
+      "transcript": "Five pieces: mission, goals, objectives, strategies, logic model, and a plan that didn't exist this morning. Notice what made it real: a mission that states a result, goals with an audience and a number and a deadline, objectives that separate what you do from what changes, strategies run through PEARL until the weak dimension was fixed rather than ignored, and a logic model whose chain actually holds from inputs to impact, across all three prevention levels. Now build it for your own population. Your Prevention Strategy Draft is the first artifact of Section IV: a mission statement, two or three goals across at least two prevention levels, SMART objectives labeled by type, two PEARL-tested strategies with evidence, and a logic model that connects back to your Module 3 through 6 work. You are not starting over, you are building forward from everything you already assessed. Planning is harder than assessing because it asks for commitments, not observations. But a specific plan is the only kind that gets funded, implemented, and evaluated. In Module 8 we add the behavior-change engine underneath it, PRECEDE-PROCEED. For now: name what will change, in whom, by how much, by when.",
+      "audio": "assets/audio/avery_exit_m7.mp3"
+    }
+  },
+  "team": [
+    {
+      "key": "alicia",
+      "name": "Alicia",
+      "initials": "AR",
+      "creds": "PTA",
+      "color": "#F79646",
+      "bgDark": "#2a1c0a",
+      "phColor": "#fff",
+      "role": "Carmen · Mission & goals",
+      "ariaName": "Alicia, PTA",
+      "portrait": "assets/alicia.png",
+      "audio": "assets/audio/alicia_m7.mp3",
+      "lesson": "Mission & goals — a ≤20-word mission stating the result, and a goal that names the audience, the number, and the deadline — not a wish.",
+      "intro": {
+        "role": "Physical Therapist Assistant",
+        "text": "For six weeks Carmen has been a case to understand. Today she becomes a commitment. The plan starts with two sentences that have to do real work: a mission — one line, plain language, what we're actually trying to accomplish — and a goal for Carmen's cohort specific enough that in twelve months we can say plainly whether it worked. “Improve health” won't survive a funder's first question. A number, an audience, and a deadline will.",
+        "transcript": "For six weeks Carmen has been a case to understand. Today she becomes a commitment. The plan starts with two sentences that have to do real work: a mission, one line, plain language, what we're actually trying to accomplish, and a goal for Carmen's cohort specific enough that in twelve months we can say plainly whether it worked. Improve health won't survive a funder's first question. A number, an audience, and a deadline will."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/carmen.jpeg",
+          "pos": "50% 22%"
+        },
+        "q2": {
+          "img": "assets/scenes/alicia_q2_m7.jpeg",
+          "pos": "62% 38%"
+        }
+      },
+      "q1": {
+        "bubble": "\"A number, an audience, and a deadline — that's a goal.\"",
+        "family": true,
+        "familyText": "Carmen Rivera, 72 · prediabetes (fasting glucose in range), high-risk profile · the secondary-prevention target — early detection in the 40–65 Riverside Flats cohort her case represents.",
+        "ctx": "A GOAL describes how the mission will be accomplished — one declarative sentence in positive terms, naming the intended audience and the expected result, measurable, with a timeframe. It must connect to the Module 3 risk criteria and Module 4 screening strategy.",
+        "q": "Which is a well-formed prevention goal for Carmen's cohort?",
+        "choices": [
+          {
+            "text": "\"Increase diabetes screening rates among adults 40–65 in Riverside Flats by 20% within 12 months.\"",
+            "correct": true,
+            "feedback": "Right. It names the audience (adults 40–65 in Riverside Flats), the expected result (screening up 20%), and a timeframe (12 months), in one positive declarative sentence — and it flows straight from the Module 3 risk stratification and the Module 4 screening table.",
+            "takeaway": "A goal names who, what will improve, by how much, and by when — and traces back to your assessment work."
+          },
+          {
+            "text": "\"Improve health outcomes for the Riverside Flats community.\"",
+            "correct": false,
+            "consequence": "With no result, measure, or timeframe, no program can ever be held to it — a funder's first question sinks it and the plan has no anchor.",
+            "feedback": "A wish, not a goal. No specific result, no measure, no timeframe — and “health outcomes” is so broad nothing could be held to it. This is exactly the aspirational language Hayden warns against."
+          },
+          {
+            "text": "\"Reduce the number of adults in Riverside Flats who have never been screened for diabetes.\"",
+            "correct": false,
+            "feedback": "Closer — it has an audience — but it's framed as a deficit (“reduce the number who…”), carries no measurable target, and sets no deadline. Goals are written in positive terms with a quantity and a timeframe: increase screening by 20% within 12 months."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"A mission states the result — not a list of activities.\"",
+        "family": false,
+        "ctx": "MISSION STATEMENT — the umbrella sentence above all the goals. Hayden's rule: one sentence, ≤20 words, naming who will do what and how, and stating the result — not the process.",
+        "q": "Which is a valid mission statement for the initiative?",
+        "choices": [
+          {
+            "text": "\"Bridgewell Health Initiative reduces Type 2 diabetes risk in Riverside Flats adults through evidence-based screening and community prevention.\" (19 words)",
+            "correct": true,
+            "feedback": "Yes. Under 20 words, it names who (Bridgewell Health Initiative), what (reduces T2D risk in Riverside Flats adults), and how (screening + community prevention), and it states a result rather than listing activities. Specific populations like Marco and Imani are addressed in the goals beneath it.",
+            "takeaway": "A mission is one ≤20-word sentence — who, what, how — stating the result. Specificity by audience lives in the goals, not the mission."
+          },
+          {
+            "text": "\"Bridgewell Health Initiative will address diabetes in the community.\"",
+            "correct": false,
+            "feedback": "Too vague to anchor a plan. It names no specific population and no how — “address diabetes” could mean anything. A mission has to state who, what, and how, even within twenty words."
+          },
+          {
+            "text": "\"Bridgewell Health Initiative will run community screening events, host DPP sessions, conduct home visits, deliver nutrition workshops, and coordinate referrals to reduce diabetes.\"",
+            "correct": false,
+            "avery": "When your mission reads like a to-do list, you've described the process, not the purpose. Lift your eyes to the result and let the activities live in the strategies.",
+            "feedback": "This is a list of activities, not a mission — and it's well over 20 words. A mission states the result; the activities belong in your strategies and logic model. Describing process at the mission level is a common first-draft error."
+          }
+        ]
+      }
+    },
+    {
+      "key": "marcus",
+      "name": "Marcus",
+      "initials": "MC",
+      "creds": "CMA",
+      "color": "#4F81BD",
+      "bgDark": "#1e2e4a",
+      "phColor": "#fff",
+      "role": "Lucia · Prevention levels",
+      "ariaName": "Marcus, CMA",
+      "portrait": "assets/marcus.png",
+      "audio": "assets/audio/marcus_m7.mp3",
+      "lesson": "Prevention levels — Lucia is tertiary: you manage an existing diagnosis, you don't screen for it. Match the level to the disease timeline.",
+      "intro": {
+        "role": "Certified Medical Assistant",
+        "text": "Lucia is the one we almost planned around. She defers care — her last real contact was an ER visit — and we believe she has Type 2 diabetes that nobody is managing. Here's the trap: it's tempting to drop her into the screening pathway with everyone else. But you don't screen someone who already has the disease. Lucia doesn't need us to find the diabetes. She needs us to manage it before it takes her eyes, her kidneys, her feet. That's a different level of prevention entirely.",
+        "transcript": "Lucia is the one we almost planned around. She defers care, her last real contact was an ER visit, and we believe she has Type 2 diabetes that nobody is managing. Here's the trap: it's tempting to drop her into the screening pathway with everyone else. But you don't screen someone who already has the disease. Lucia doesn't need us to find the diabetes. She needs us to manage it before it takes her eyes, her kidneys, her feet. That's a different level of prevention entirely."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/lucia.jpeg",
+          "pos": "50% 28%"
+        },
+        "q2": {
+          "img": "assets/scenes/marcus_q2_m7.jpeg",
+          "pos": "55% 40%"
+        }
+      },
+      "q1": {
+        "bubble": "\"You don't screen for a disease someone already has.\"",
+        "family": true,
+        "familyText": "Lucia Rivera, ~50 · suspected unmanaged Type 2 diabetes · defers care, no consistent primary care, last contact was an ER visit · the family member most likely already diagnosed and untreated.",
+        "ctx": "PREVENTION LEVELS — Primary prevents onset (no condition yet); Secondary detects early (risk present, no diagnosis); Tertiary manages an existing diagnosis to prevent complications. The plan must assign the right level, not just name them.",
+        "q": "Which prevention level and strategy fit Lucia?",
+        "choices": [
+          {
+            "text": "Tertiary prevention — disease management: enroll her in diabetes self-management education (DSME), medication-adherence support, and complication screening (retinal, renal, foot exams), because she already has the diagnosis. The goal is preventing complications and maintaining quality of life.",
+            "correct": true,
+            "feedback": "Right. Tertiary prevention targets people who already have the condition; the job is to slow progression and prevent complications, not to detect what's already there. DSME plus complication surveillance is the evidence-based tertiary package for an established, unmanaged diagnosis.",
+            "takeaway": "Match the level to where the person actually is on the disease timeline. A diagnosed-but-unmanaged patient is a tertiary case — manage, don't screen."
+          },
+          {
+            "text": "Secondary prevention — administer the ADA Prediabetes Risk Test and a fasting glucose screen to catch her diabetes early.",
+            "correct": false,
+            "consequence": "Running Lucia through the screening pathway wastes the encounter and delays the management she actually needs — the exact gap that already sent her to the ER.",
+            "feedback": "You can't catch “early” what is already established. Secondary prevention (screening) is for people with risk but no diagnosis. Screening Lucia delays the management she actually needs."
+          },
+          {
+            "text": "Primary prevention — enroll her in the community prediabetes awareness campaign to prevent diabetes onset.",
+            "correct": false,
+            "feedback": "Onset has already happened. Primary prevention targets people who don't yet have the condition. Placing a diagnosed patient in a primary-prevention strategy leaves her disease unmanaged."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"One family spans all three levels at once.\"",
+        "family": true,
+        "familyText": "The portfolio requires strategies across at least two prevention levels — and a deliberate argument for the emphasis. The team lays the whole family on the chart paper to check that the plan covers every level.",
+        "ctx": "ASSIGNING THE LEVELS — a real population occupies all three prevention levels simultaneously. Each person is placed by their position on the disease timeline, not by a single default approach.",
+        "q": "Which assignment of the Rivera-Washington family to prevention levels is correct?",
+        "choices": [
+          {
+            "text": "Primary: Marco and Imani (prevent onset before risk accumulates). Secondary: Carmen (prediabetes — early detection and DPP handoff). Tertiary: DeShawn and Lucia (manage existing cardiometabolic diagnoses, prevent complications).",
+            "correct": true,
+            "feedback": "Exactly. The same family spans all three levels at once, which is why a single-level plan would fail it. Carmen can carry both a primary and a secondary need — but her active planning target is secondary, because she already has prediabetes to detect and route.",
+            "takeaway": "Real populations occupy all three levels simultaneously. Assign each person by their position on the disease timeline, and your plan covers the whole family."
+          },
+          {
+            "text": "Everyone receives the same secondary-prevention screening — it's the simplest, most equitable approach because no one is singled out.",
+            "correct": false,
+            "consequence": "Uniform screening over-serves Marco (who needs primary prevention) and under-serves Lucia and DeShawn (who need management) — “same for everyone” leaves the highest-need members without the care they actually need.",
+            "feedback": "Uniform screening ignores where people actually are. “Same for everyone” is not equity when needs genuinely differ — it over-serves some and under-serves the people who need management."
+          },
+          {
+            "text": "Lucia belongs in primary prevention — since no one has formally managed her diabetes yet, the program is effectively starting from zero with her.",
+            "correct": false,
+            "feedback": "“Unmanaged” is not “not yet present.” The level is set by the disease state, not by whether care has happened. Lucia has the diagnosis, so she is tertiary — the absence of management is the problem the tertiary strategy solves."
+          }
+        ]
+      }
+    },
+    {
+      "key": "jordan",
+      "name": "Jordan",
+      "initials": "JD",
+      "creds": "Nutrition",
+      "color": "#4FA85C",
+      "bgDark": "#12331f",
+      "phColor": "#fff",
+      "role": "DeShawn · SMART objectives",
+      "ariaName": "Jordan, Nutrition",
+      "portrait": "assets/jordan.png",
+      "audio": "assets/audio/jordan_m7.mp3",
+      "lesson": "SMART objectives — process counts what you do, outcome measures what changes; an ambitious target is only “Achievable” if its input is named.",
+      "intro": {
+        "role": "Nutrition Specialist",
+        "text": "DeShawn already has the cardiovascular diagnosis, so his plan is tertiary — keep him out of the complications. A goal points the direction; objectives are the mileposts. And there are two kinds people constantly confuse: a process objective counts what the program does; an outcome objective measures what actually changes in the person. Run six education sessions — that's process. His A1c drops — that's outcome. A plan needs both, labeled, and each one has to be a number with a deadline.",
+        "transcript": "DeShawn already has the cardiovascular diagnosis, so his plan is tertiary, keep him out of the complications. A goal points the direction; objectives are the mileposts. And there are two kinds people constantly confuse: a process objective counts what the program does; an outcome objective measures what actually changes in the person. Run six education sessions, that's process. His A1c drops, that's outcome. A plan needs both, labeled, and each one has to be a number with a deadline."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/deshawn.jpeg",
+          "pos": "50% 30%"
+        },
+        "q2": {
+          "img": "assets/scenes/jordan_q2_m7.jpeg",
+          "pos": "55% 42%"
+        }
+      },
+      "q1": {
+        "bubble": "\"Process counts what you do. Outcome measures what changes.\"",
+        "family": true,
+        "familyText": "DeShawn Washington, 48 · diagnosed cardiometabolic disease, smokes, missed prior follow-up · tertiary target — diabetes self-management education (DSME) to control HbA1c and prevent complications.",
+        "ctx": "SMART = Specific, Measurable, Achievable, Relevant, Timebound. A process objective states what the program will do, by when. An outcome objective states what will change, in whom, by how much, by when (short-term → intermediate → impact).",
+        "q": "Which of these is a well-formed SMART outcome objective?",
+        "choices": [
+          {
+            "text": "\"Within 6 months of completing DSME, at least 30% of enrolled diagnosed patients will achieve a clinically meaningful HbA1c reduction (≥0.5 percentage points).\"",
+            "correct": true,
+            "feedback": "Right. It measures a change in the person (HbA1c reduction), in a defined group (DSME completers), by how much (≥0.5 points in 30%), by when (6 months). That's an intermediate/impact outcome objective — achievable and relevant for a tertiary DSME program.",
+            "takeaway": "An outcome objective measures what changes in the participant — knowledge, behavior, or clinical status — with a number and a deadline."
+          },
+          {
+            "text": "\"Deliver twice-monthly DSME sessions at the Riverside Flats Community Center, available in English and Spanish, for 12 months.\"",
+            "correct": false,
+            "consequence": "Filed under outcomes, this hides the fact that the plan never states what changes in the patient — reviewers see activity with no measured result.",
+            "feedback": "This is well-formed and measurable — but it's a process objective (what the program does), not an outcome. It belongs in the plan, correctly labeled as process. Mislabeling process as outcome is one of the most common SMART errors."
+          },
+          {
+            "text": "\"Help DeShawn and other diagnosed patients manage their diabetes more effectively over time.\"",
+            "correct": false,
+            "feedback": "Aspirational, not SMART. No measure, no quantity, no timeframe, no defined population. “Manage more effectively” can't be evaluated — which means it can't be funded or held accountable."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"A target is only 'Achievable' if its input is named.\"",
+        "family": false,
+        "ctx": "THE ACHIEVABLE TEST — the team drafts: “60% of patients who screen positive will enroll in the DPP within 30 days.” The current warm-handoff-to-enrollment rate is about 40%; hitting 60% would require a funded navigator position the program doesn't yet have.",
+        "q": "How should the team handle the 60%-in-30-days objective?",
+        "choices": [
+          {
+            "text": "Keep it as an outcome objective, but recognize its Achievability depends on a resource assumption — the funded navigator — and carry that assumption into the logic model as a required input. The objective is honest only if the input that makes it reachable is named.",
+            "correct": true,
+            "feedback": "Exactly. The “A” in SMART is where ambition meets reality. A 60% target on a 40% baseline is achievable only with the navigator funded, so the objective and the input travel together — the logic model is where you prove the promise is resourced.",
+            "takeaway": "An outcome objective is only “Achievable” if the inputs that make it possible are named. Tie ambitious targets to the resources that earn them."
+          },
+          {
+            "text": "Leave it as written without qualification — a stretch target above the current 40% baseline is motivating and signals ambition to funders.",
+            "correct": false,
+            "avery": "Reviewers read the baseline before they read the target. A 50% jump with no new resource doesn't read as ambition — it reads as a promise you can't keep.",
+            "feedback": "Unqualified, it fails the Achievable test. A 50% jump over baseline with no added resource isn't ambition, it's a promise the program can't keep — and reviewers will catch the gap between the 40% reality and the 60% claim."
+          },
+          {
+            "text": "Reclassify it as a process objective, since enrollment is something the program does.",
+            "correct": false,
+            "feedback": "Enrollment is a change in the participant's behavior (they take up the DPP), so it's an outcome objective, not process. The fix isn't to relabel it — it's to ground its achievability in the navigator input."
+          }
+        ]
+      }
+    },
+    {
+      "key": "nova",
+      "name": "Nova",
+      "initials": "NV",
+      "creds": "RDH",
+      "color": "#CF95C7",
+      "bgDark": "#2e1b2b",
+      "phColor": "#fff",
+      "role": "Imani · PEARL test",
+      "ariaName": "Nova, RDH",
+      "portrait": "assets/nova.png",
+      "audio": "assets/audio/nova_m7.mp3",
+      "lesson": "PEARL test — Acceptability sinks sound strategies in distrustful communities; find the failing dimension and modify it, don't discard it.",
+      "intro": {
+        "role": "Registered Dental Hygienist",
+        "text": "Imani's cohort is young, mostly Spanish-first, and woven into a community where a lot of people are undocumented and wary of anything that feels official. A strategy can read beautifully on paper and detonate the moment it touches that reality. PEARL is how we defuse it first — Propriety, Economics, Acceptability, Resources, Legality. You run every strategy through all five before it goes in the plan. Fail one, and you fix it — you don't pretend it'll be fine.",
+        "transcript": "Imani's cohort is young, mostly Spanish-first, and woven into a community where a lot of people are undocumented and wary of anything that feels official. A strategy can read beautifully on paper and detonate the moment it touches that reality. PEARL is how we defuse it first: Propriety, Economics, Acceptability, Resources, Legality. You run every strategy through all five before it goes in the plan. Fail one, and you fix it, you don't pretend it'll be fine."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/imani.jpeg",
+          "pos": "50% 28%"
+        },
+        "q2": {
+          "img": "assets/scenes/nova_q2_m7.jpeg",
+          "pos": "50% 38%"
+        }
+      },
+      "q1": {
+        "bubble": "\"A strategy can be clinically perfect and still fail the people it targets.\"",
+        "family": true,
+        "familyText": "Imani Washington, 24 · primary-prevention target · strong family history; part of a Riverside Flats / Maple Heights community where many residents are undocumented and distrust institutional programs.",
+        "ctx": "PEARL — Propriety (right thing to do?), Economics (fundable/sustainable?), Acceptability (will the population engage?), Resources (staff/partners/materials exist?), Legality (complies with law/policy?). A strategy that fails any dimension must be modified or replaced.",
+        "q": "The team proposes mandatory workplace diabetes screening through Riverside Flats employers. Which PEARL dimension fails most clearly?",
+        "choices": [
+          {
+            "text": "Acceptability — in a community with many undocumented workers, a mandatory, employer-linked health program creates fear and distrust, so the intended audience won't engage. (It also raises Legality concerns around HIPAA and employment law.)",
+            "correct": true,
+            "feedback": "Right. Acceptability asks whether the population will actually participate given culture, language, and trust. “Mandatory” + “employer-linked” + “undocumented workforce” is a participation failure regardless of clinical merit — and it drags Legality down with it.",
+            "takeaway": "Acceptability is where clinically sound strategies most often fail. If the population won't engage, nothing else about the strategy matters."
+          },
+          {
+            "text": "Economics — the screening events are simply too expensive for the program to fund.",
+            "correct": false,
+            "feedback": "Economics isn't the core failure here — an employer partnership could plausibly cover costs. The strategy doesn't die on money; it dies because the people it targets won't walk through the door."
+          },
+          {
+            "text": "Propriety — diabetes screening isn't an appropriate thing to do for this population.",
+            "correct": false,
+            "feedback": "Diabetes prevention is entirely appropriate (Propriety passes). The problem is never whether to screen — it's how. Mandatory and employer-linked is the wrong mechanism for this community, which is an Acceptability problem."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"PEARL is diagnostic, not destructive — find the gap and fix it.\"",
+        "family": false,
+        "ctx": "THE PEARL FIX — the mandatory workplace strategy failed on Acceptability (and flirted with Legality). PEARL's purpose isn't to throw strategies away — it's to find the gap and name the fix.",
+        "q": "What is the right PEARL response?",
+        "choices": [
+          {
+            "text": "Modify it: offer voluntary, confidential screening events with explicit privacy protections, delivered in Spanish with CHW navigation support — preserving the prevention goal while removing the fear, the coercion, and the legal exposure.",
+            "correct": true,
+            "feedback": "Exactly how PEARL is meant to work. You keep the underlying strategy (reach high-risk adults at work) and re-engineer the failing dimension: voluntary + confidential + Spanish + CHW-led converts an Acceptability failure into a trustworthy, lawful program.",
+            "takeaway": "PEARL is diagnostic, not destructive. Identify the failing dimension and redesign that — don't throw out a strategy that's fixable."
+          },
+          {
+            "text": "Discard the strategy entirely — if a strategy fails a PEARL dimension, it doesn't belong in the plan.",
+            "correct": false,
+            "consequence": "Discarding a workable strategy over a fixable Acceptability gap throws away real reach into a hard-to-engage population — the very people the plan most needs to touch.",
+            "feedback": "Over-correction. PEARL flags problems so you can solve them; most failures are design flaws, not fatal ones. Discarding a fixable strategy throws away real reach into a hard-to-engage population."
+          },
+          {
+            "text": "Keep it mandatory but add a consent form, which satisfies the legal requirement and lets the program proceed as designed.",
+            "correct": false,
+            "feedback": "A consent form doesn't touch the real problem — fear and distrust in an undocumented workforce. “Mandatory with a signature” is still mandatory. You have to remove the coercion, not paper over it."
+          }
+        ]
+      }
+    },
+    {
+      "key": "elena",
+      "name": "Elena",
+      "initials": "EL",
+      "creds": "RRT",
+      "color": "#B3A2C7",
+      "bgDark": "#211a2e",
+      "phColor": "#fff",
+      "role": "Marco · Logic model",
+      "ariaName": "Elena, RRT",
+      "portrait": "assets/elena.png",
+      "audio": "assets/audio/elena_m7.mp3",
+      "lesson": "Logic model — an unbroken if-then chain from inputs to impact; tell outputs from outcomes, and connect it back to your assessment.",
+      "intro": {
+        "role": "Registered Respiratory Therapist",
+        "text": "Marco is primary prevention — bend the curve before risk accumulates, at school where we can actually reach him. The logic model is the part that proves the plan isn't wishful thinking. Inputs, activities, outputs, outcomes, impact — a chain. If I can't draw an unbroken line from “we have a school partnership” to “fewer kids develop prediabetes,” then I've got a gap, and better to find it on paper than in year two.",
+        "transcript": "Marco is primary prevention, bend the curve before risk accumulates, at school where we can actually reach him. The logic model is the part that proves the plan isn't wishful thinking. Inputs, activities, outputs, outcomes, impact, a chain. If I can't draw an unbroken line from we have a school partnership to fewer kids develop prediabetes, then I've got a gap, and better to find it on paper than in year two."
+      },
+      "scenes": {
+        "q1": {
+          "img": "assets/scenes/marco.jpeg",
+          "pos": "50% 25%"
+        },
+        "q2": {
+          "img": "assets/scenes/elena_q2_m7.jpeg",
+          "pos": "50% 42%"
+        }
+      },
+      "q1": {
+        "bubble": "\"Outputs are what you delivered. Outcomes are what changed.\"",
+        "family": true,
+        "familyText": "Marco Rivera-Washington, 16 · early insulin resistance, positive family history · primary-prevention target — a school-based nutrition-education and awareness strand at Maple Heights Middle School.",
+        "ctx": "LOGIC MODEL — Inputs (resources invested) → Activities (what the program does) → Outputs (direct, countable products of activities) → Outcomes (changes that result: short-term → intermediate → long-term) → Impact (population-level change over time).",
+        "q": "In Marco's primary-prevention strand, which item is an output?",
+        "choices": [
+          {
+            "text": "\"Number of school nutrition-education sessions delivered and number of students reached.\" — the direct, countable products of the program's activities.",
+            "correct": true,
+            "feedback": "Right. Outputs are what you can tally immediately after the activity happens — sessions delivered, students reached, materials distributed. They're the bridge between what you do (activities) and what changes (outcomes).",
+            "takeaway": "Outputs are countable products of activities (“how many / how much was delivered”), not the changes those activities cause."
+          },
+          {
+            "text": "\"The partnership with Maple Heights Middle School and the CHW staff time it requires.\"",
+            "correct": false,
+            "feedback": "That's an input — a resource invested before anything happens. Inputs enable activities; they aren't the product of them. Anchor on the question: “is this a resource we put in, or a count of what we produced?”"
+          },
+          {
+            "text": "\"Increased student awareness of modifiable diabetes risk factors.\"",
+            "correct": false,
+            "feedback": "That's a short-term outcome — a change in knowledge that results from the sessions. Outcomes answer “what changed in the participant?”; outputs answer “how much did we deliver?” Don't collapse the two."
+          }
+        ]
+      },
+      "q2": {
+        "bubble": "\"Find the break on paper, not in year two.\"",
+        "family": false,
+        "ctx": "THE CHAIN THAT HOLDS — the logic model's “if-then” logic must hold (activities plausibly produce the stated outputs and outcomes) and connect back to the Section II–III work — here, Marco's Module 5 developmental-risk profile.",
+        "q": "Which primary-prevention logic-model strand is sound?",
+        "choices": [
+          {
+            "text": "Inputs (school partnership, CHWs, nutrition curriculum) → Activities (nutrition education, prediabetes awareness campaign) → Outputs (sessions delivered, students reached) → Outcomes (↑ risk-factor knowledge → healthier dietary behavior) → Impact (delayed prediabetes onset in high-risk youth) — an unbroken chain tied to Marco's Module 5 developmental risk.",
+            "correct": true,
+            "feedback": "Yes. Every link follows from the one before it, the short-term outcome (knowledge) plausibly leads to the intermediate one (behavior), and the impact is realistic for a multi-year primary-prevention effort. It also connects explicitly to the Module 5 modifier.",
+            "takeaway": "A sound logic model is an unbroken if-then chain — inputs through impact — with realistic timeframes and a visible link to your prior assessment work."
+          },
+          {
+            "text": "Inputs (school partnership) → Activities (deliver nutrition sessions) → Impact (reduced diabetes-related hospitalizations in Riverside Flats next quarter).",
+            "correct": false,
+            "consequence": "Promising population-level impact in a single quarter from school nutrition sessions is a claim no reviewer will believe — and the skipped outputs and outcomes leave nothing to actually evaluate.",
+            "feedback": "The chain skips outputs and outcomes entirely and promises population-level impact in a single quarter — implausible for a school program. Impact is long-term and comes after intermediate outcomes; jumping straight to it breaks the if-then logic."
+          },
+          {
+            "text": "A single column listing the program's activities — nutrition sessions, awareness campaign, food-access advocacy — with no other components.",
+            "correct": false,
+            "feedback": "A list of activities is not a logic model. Without inputs, outputs, outcomes, and impact, there's no chain to evaluate — you can't tell whether the activities actually lead anywhere. The model needs all the links to function."
+          }
+        ]
+      }
+    }
+  ]
+};
+
+/* ============================ ENGINE (do not edit per-table) ================ */
+// Derive the engine's lookup tables from TABLE. Adding/reordering members in
+// TABLE.team automatically updates the hub, progress count, and debrief.
+const TEAM = TABLE.team;
+const TEAM_KEYS = TEAM.map(t=>t.key);
+const byKey = {}; TEAM.forEach(t=>byKey[t.key]=t);
+
+const PORTRAITS = { avery:TABLE.avery.portrait };
+TEAM.forEach(t=>PORTRAITS[t.key]=t.portrait);
+
+const SCENE_IMG = 'assets/conferenceroom.jpg';
+const SCENE_ASSETS = {};
+TEAM.forEach(t=>SCENE_ASSETS[t.key]=t.scenes||{});
+function sceneFor(name,qNum){
+  const e=(SCENE_ASSETS[name]||{})['q'+qNum];
+  if(e&&e.video)return{video:e.video,pos:e.pos};
+  if(typeof e==='string')return{img:e};
+  if(e&&e.img)return{img:e.img,pos:e.pos};
+  return{img:SCENE_IMG};
+}
+const SCENE_BLOB = {};
+
+const AUDIO_URLS = { avery_intro:TABLE.avery.intro.audio, avery_exit:TABLE.avery.debrief.audio };
+TEAM.forEach(t=>AUDIO_URLS[t.key]=t.audio);
+
+const TRANSCRIPTS = { avery_intro:TABLE.avery.intro.transcript, avery_exit:TABLE.avery.debrief.transcript };
+TEAM.forEach(t=>TRANSCRIPTS[t.key]=(t.intro&&t.intro.transcript)||t.intro.text);
+
+const CHARS = {};
+TEAM.forEach(t=>{ CHARS[t.key]={color:t.color,bgDark:t.bgDark,audioKey:t.key,intro:t.intro,q1:t.q1,q2:t.q2}; });
+
+const TOTAL = TEAM_KEYS.length;
+
+const audios={};
+let currentChar=null, completed={}, q1Wrong=0, q2Wrong=0;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// Compute accent shades from a single hex so the whole UI re-themes per module.
+function applyTheme(hex){
+  function h2(x){return parseInt(x,16);}
+  const c=hex.replace('#','');
+  const r=h2(c.slice(0,2)),g=h2(c.slice(2,4)),b=h2(c.slice(4,6));
+  const mix=(t,a)=>[Math.round(r+(t[0]-r)*a),Math.round(g+(t[1]-g)*a),Math.round(b+(t[2]-b)*a)];
+  const rs=document.documentElement.style;
+  rs.setProperty('--accent',hex);
+  rs.setProperty('--accent-hover','rgb('+mix([0,0,0],.2).join(',')+')');
+  rs.setProperty('--accent-focus','rgb('+mix([255,255,255],.4).join(',')+')');
+  rs.setProperty('--accent-soft','rgba('+r+','+g+','+b+',.07)');
+  rs.setProperty('--accent-soft2','rgba('+r+','+g+','+b+',.13)');
+}
+
+// Populate the static screens (intro / hub cards / debrief) from TABLE.
+function boot(){
+  applyTheme(TABLE.theme.accent);
+  document.title = TABLE.meta.title + ' · ' + TABLE.meta.moduleLabel;
+
+  // intro
+  document.getElementById('intro-avery-photo').src=TABLE.avery.portrait;
+  document.getElementById('intro-avery-label').textContent=TABLE.avery.label;
+  document.getElementById('intro-title').textContent=TABLE.meta.title;
+  document.getElementById('intro-sub').textContent=TABLE.meta.moduleLabel;
+  document.getElementById('tr-intro').textContent=TABLE.avery.intro.transcript;
+  document.getElementById('intro-quote').textContent=TABLE.avery.intro.quote;
+  document.getElementById('intro-body').innerHTML=TABLE.avery.intro.bodyHtml;
+
+  // hub
+  document.getElementById('hub-title').textContent=TABLE.meta.hubTitle;
+  document.getElementById('hub-sub').textContent=TABLE.meta.hubSub;
+  document.getElementById('char-grid').innerHTML=TEAM.map(t=>(
+    '<div class="char-card" id="card-'+t.key+'" style="background:'+t.bgDark+';border-color:'+t.color+'" '+
+    'onclick="startChar(\''+t.key+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \')startChar(\''+t.key+'\')" '+
+    'tabindex="0" role="listitem button" aria-label="'+esc(t.ariaName||t.name)+'">'+
+    '<img class="char-avatar" src="'+t.portrait+'" alt="'+esc(t.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
+    '<div class="char-avatar-ph" style="background:'+t.color+';color:'+(t.phColor||'#fff')+';display:none">'+esc(t.initials||'')+'</div>'+
+    '<div class="char-name">'+esc(t.name)+'</div><div class="char-role">'+esc(t.role)+'</div>'+
+    '</div>'
+  )).join('');
+
+  // family / consequence flag labels (canon, constant)
+  document.querySelectorAll('.family-tag').forEach(e=>e.textContent=TABLE.meta.familyTag);
+  document.querySelectorAll('.consequence-tag').forEach(e=>e.textContent='CONSEQUENCE · '+TABLE.meta.familyTag);
+
+  // debrief
+  document.getElementById('exit-title').textContent=TABLE.avery.debrief.title;
+  document.getElementById('exit-sub').textContent=TABLE.avery.debrief.sub;
+  document.getElementById('tr-exit').textContent=TABLE.avery.debrief.transcript;
+  document.getElementById('exit-lessons-intro').textContent=TABLE.avery.debrief.lessonsIntro;
+  document.getElementById('exit-lessons').innerHTML=TEAM.map(t=>(
+    '<div style="display:flex;gap:.65rem;align-items:flex-start">'+
+    '<span style="width:9px;height:9px;border-radius:50%;background:'+t.color+';margin-top:.4rem;flex-shrink:0"></span>'+
+    '<div style="color:#cdd8e6;font-size:.8rem;line-height:1.55"><strong style="color:#fff">'+esc(t.name)+' ('+esc(t.creds)+'):</strong> '+esc(t.lesson)+'</div></div>'
+  )).join('');
+  document.getElementById('exit-body').innerHTML=TABLE.avery.debrief.bodyHtml;
+  document.getElementById('exit-completion').textContent=TABLE.meta.completion;
+  document.getElementById('prog-label').textContent='0 of '+TOTAL+' perspectives completed';
+}
+
+function getAudio(key){
+  if(!audios[key]){
+    const url=key==='char_intro'?AUDIO_URLS[currentChar]:AUDIO_URLS[key];
+    if(!url)return null;
+    const a=new Audio();
+    audios[key]=a;
+    a.addEventListener('timeupdate',()=>updateAudioProgress(key,a));
+    a.addEventListener('ended',()=>{
+      const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+      if(btn)btn.textContent='▶';
+    });
+    a.addEventListener('error',()=>showAudioError(key));
+    a.src=url;
+  }
+  return audios[key];
+}
+
+function showAudioError(key){
+  const errId=key==='char_intro'?'err-char_intro':`err-${key}`;
+  const errEl=document.getElementById(errId);
+  if(errEl)errEl.style.display='block';
+  const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+  if(btn){btn.textContent='✕';btn.disabled=true;}
+}
+
+function resetPlayButton(key){
+  const btn=key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+  if(btn)btn.textContent='▶';
+}
+
+let activeKey=null;
+
+function btnFor(key){
+  return key==='char_intro'?document.getElementById('ci-play-btn'):document.getElementById('btn-'+key);
+}
+
+function playKey(key){
+  stopAllAudio('');
+  const a=getAudio(key);if(!a)return;
+  activeKey=key;
+  a.play().then(()=>{
+    if(activeKey!==key){a.pause();return;}
+    const b=btnFor(key);if(b)b.textContent='⏸';
+  }).catch(()=>{
+    if(activeKey===key)resetPlayButton(key);
+  });
+}
+
+function toggleAudio(key){
+  const a=getAudio(key);if(!a)return;
+  if(a.paused){
+    playKey(key);
+  } else {
+    a.pause();activeKey=null;
+    const b=btnFor(key);if(b)b.textContent='▶';
+  }
+}
+
+function stopAllAudio(except){
+  if(activeKey&&activeKey!==except)activeKey=null;
+  Object.keys(audios).forEach(k=>{
+    if(k!==except&&audios[k]&&!audios[k].paused){
+      audios[k].pause();
+      const btn=btnFor(k);
+      if(btn)btn.textContent='▶';
+    }
+  });
+}
+
+function updateAudioProgress(key,a){
+  if(!a.duration)return;
+  const pct=a.currentTime/a.duration*100;
+  const fillId=key==='char_intro'?'fill-char_intro':'fill-'+key;
+  const timeId=key==='char_intro'?'time-char_intro':'time-'+key;
+  const fill=document.getElementById(fillId);
+  const time=document.getElementById(timeId);
+  if(fill)fill.style.width=pct+'%';
+  if(time){const m=Math.floor(a.currentTime/60),s=Math.floor(a.currentTime%60).toString().padStart(2,'0');time.textContent=m+':'+s;}
+}
+
+function seekAudio(e,key){
+  const a=getAudio(key);if(!a||!a.duration)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const pct=(e.clientX-rect.left)/rect.width;
+  a.currentTime=Math.max(0,Math.min(1,pct))*a.duration;
+}
+
+function toggleTranscript(id){
+  const el=document.getElementById(id);
+  const btn=document.querySelector(`[aria-controls="${id}"]`);
+  if(!el)return;
+  const open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  if(btn){btn.textContent=open?'Show transcript':'Hide transcript';btn.setAttribute('aria-expanded',!open);}
+}
+
+function announce(msg){
+  const r=document.getElementById('live-region');
+  if(r){r.textContent='';setTimeout(()=>r.textContent=msg,50);}
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){el.classList.add('active');const first=el.querySelector('button,[tabindex="0"]');if(first)setTimeout(()=>first.focus(),100);}
+}
+
+function showHub(){
+  stopAllAudio('');
+  updateHub();
+  show('screen-hub');
+  if(TEAM_KEYS.every(c=>completed[c])){setTimeout(()=>{show('screen-exit');announce('Simulation complete. All perspectives reviewed.');},400);}
+}
+
+function updateHub(){
+  const done=Object.keys(completed).length;
+  document.getElementById('prog').style.width=(done/TOTAL*100)+'%';
+  document.getElementById('prog-label').textContent=done+' of '+TOTAL+' perspectives completed';
+  TEAM_KEYS.forEach(c=>{
+    const card=document.getElementById('card-'+c);
+    if(!card)return;
+    if(completed[c]){
+      card.classList.add('done');
+      card.setAttribute('tabindex','-1');
+      card.setAttribute('aria-disabled','true');
+      if(!card.querySelector('.done-badge')){const b=document.createElement('div');b.className='done-badge';b.textContent='✓';b.setAttribute('aria-hidden','true');card.appendChild(b);}
+    }
+  });
+}
+
+function confirmReset(){ resetSim(); }
+
+function resetSim(){
+  completed={};q1Wrong=0;q2Wrong=0;activeKey=null;
+  Object.keys(audios).forEach(k=>{audios[k].pause();audios[k].currentTime=0;const b=btnFor(k);if(b)b.textContent='▶';});
+  TEAM_KEYS.forEach(c=>{
+    const card=document.getElementById('card-'+c);
+    if(card){card.classList.remove('done');card.setAttribute('tabindex','0');card.removeAttribute('aria-disabled');const b=card.querySelector('.done-badge');if(b)b.remove();}
+  });
+  document.getElementById('prog').style.width='0%';
+  document.getElementById('prog-label').textContent='0 of '+TOTAL+' perspectives completed';
+  show('screen-intro');
+  announce('Simulation reset. Starting over.');
+}
+
+function startChar(name){
+  if(completed[name])return;
+  currentChar=name;q1Wrong=0;q2Wrong=0;
+  if(audios['char_intro']){audios['char_intro'].pause();audios['char_intro'].currentTime=0;delete audios['char_intro'];}
+  const d=CHARS[name];
+  const panel=document.getElementById('ci-color-panel');
+  panel.style.background=d.bgDark;
+  const portrait=document.getElementById('ci-portrait');
+  portrait.src=PORTRAITS[name];portrait.alt=name.charAt(0).toUpperCase()+name.slice(1);
+  portrait.style.display='block';
+  document.getElementById('ci-portrait-ph').style.display='none';
+  document.getElementById('ci-portrait-ph').textContent=(byKey[name].initials||name.slice(0,2).toUpperCase());
+  document.getElementById('ci-name-large').textContent=byKey[name].name;
+  document.getElementById('ci-role-large').textContent=d.intro.role;
+  document.getElementById('ci-bar').style.borderColor=d.color;
+  document.getElementById('ci-play-btn').style.background=d.color;
+  document.getElementById('fill-char_intro').style.background=d.color;
+  document.getElementById('ci-play-btn').textContent='▶';
+  document.getElementById('ci-play-btn').disabled=false;
+  document.getElementById('fill-char_intro').style.width='0%';
+  document.getElementById('time-char_intro').textContent='0:00';
+  document.getElementById('err-char_intro').style.display='none';
+  document.getElementById('ci-role-label').textContent=d.intro.role;
+  document.getElementById('ci-intro-text').textContent=d.intro.text;
+  document.getElementById('tr-char').textContent=TRANSCRIPTS[name]||'';
+  document.getElementById('tr-char').style.display='none';
+  const tcBtn=document.getElementById('ci-transcript-btn');
+  if(tcBtn){tcBtn.textContent='Show transcript';tcBtn.setAttribute('aria-expanded','false');}
+  show('screen-char-intro');
+  announce(byKey[name].name+' — '+d.intro.role);
+}
+
+function goToQ1(){stopAllAudio('');renderQ1();show('screen-q1');announce('Question 1 of 2');}
+
+function playSceneVideo(vidEl,imgEl,src){
+  if(!vidEl)return;
+  vidEl.muted=true;vidEl.loop=true;vidEl.playsInline=true;
+  const fail=()=>{vidEl.style.display='none';if(imgEl){imgEl.src=SCENE_IMG;imgEl.style.display='block';}};
+  vidEl.onerror=fail;
+  vidEl.style.display='block';
+  const go=()=>vidEl.play().catch(()=>{});
+  if(SCENE_BLOB[src]){vidEl.src=SCENE_BLOB[src];vidEl.dataset.loadedSrc=src;go();return;}
+  fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{
+    if(!SCENE_BLOB[src])SCENE_BLOB[src]=URL.createObjectURL(b);
+    vidEl.src=SCENE_BLOB[src];vidEl.dataset.loadedSrc=src;go();
+  }).catch(fail);
+}
+
+function setSceneImg(qNum,name,isColor){
+  const sceneEl=document.getElementById(`q${qNum}-scene-img`);
+  const vidEl=document.getElementById(`q${qNum}-scene-vid`);
+  const colorEl=document.getElementById(`q${qNum}-color-panel`);
+  const portEl=document.getElementById(`q${qNum}-portrait`);
+  const nameEl=document.getElementById(`q${qNum}-char-name`);
+  const d=CHARS[name];
+  const sc=isColor?{}:sceneFor(name,qNum);
+  const hasVid=!!sc.video;
+  const hasImg=!!sc.img;
+  if(hasVid){
+    playSceneVideo(vidEl,sceneEl,sc.video);
+    sceneEl.style.display='none';
+    if(colorEl)colorEl.style.display='none';
+  } else if(hasImg){
+    sceneEl.src=sc.img;sceneEl.style.display='block';sceneEl.style.objectPosition=sc.pos||'center';
+    if(vidEl){vidEl.pause();vidEl.style.display='none';}
+    if(colorEl)colorEl.style.display='none';
+  } else {
+    sceneEl.style.display='none';
+    if(vidEl){vidEl.pause();vidEl.style.display='none';}
+    if(colorEl){colorEl.style.display='flex';colorEl.style.background=d.bgDark;}
+    if(portEl){portEl.src=PORTRAITS[name];portEl.alt=name;}
+    if(nameEl)nameEl.textContent=byKey[name].name;
+  }
+  const fbSceneEl=document.getElementById(`fb${qNum}-scene-img`);
+  const fbVidEl=document.getElementById(`fb${qNum}-scene-vid`);
+  const fbColorEl=document.getElementById(`fb${qNum}-color`);
+  const fbPortEl=document.getElementById(`fb${qNum}-portrait`);
+  if(hasVid){
+    playSceneVideo(fbVidEl,fbSceneEl,sc.video);
+    if(fbSceneEl)fbSceneEl.style.display='none';
+    if(fbColorEl)fbColorEl.style.display='none';
+  } else if(hasImg){
+    if(fbSceneEl){fbSceneEl.src=sc.img;fbSceneEl.style.display='block';fbSceneEl.style.objectPosition=sc.pos||'center';}
+    if(fbVidEl){fbVidEl.pause();fbVidEl.style.display='none';}
+    if(fbColorEl)fbColorEl.style.display='none';
+  } else {
+    if(fbSceneEl)fbSceneEl.style.display='none';
+    if(fbVidEl){fbVidEl.pause();fbVidEl.style.display='none';}
+    if(fbColorEl){fbColorEl.style.display='flex';fbColorEl.style.background=d.bgDark;}
+    if(fbPortEl){fbPortEl.src=PORTRAITS[name];fbPortEl.alt=name;}
+  }
+}
+
+function renderQ1(){
+  const d=CHARS[currentChar].q1;
+  setSceneImg(1,currentChar,false);
+  document.getElementById('q1-bubble').textContent=d.bubble;
+  document.getElementById('q1-ctx').textContent=d.ctx;
+  document.getElementById('q1-text').textContent=d.q;
+  const fam=document.getElementById('q1-family');
+  if(d.family){fam.style.display='block';document.getElementById('q1-family-text').textContent=d.familyText;}
+  else fam.style.display='none';
+  renderChoices('q1-choices',d.choices,handleQ1);
+}
+
+function renderQ2(){
+  const d=CHARS[currentChar].q2;
+  setSceneImg(2,currentChar,false);
+  document.getElementById('q2-bubble').textContent=d.bubble;
+  document.getElementById('q2-ctx').textContent=d.ctx;
+  document.getElementById('q2-text').textContent=d.q;
+  const fam=document.getElementById('q2-family');
+  if(d.family){fam.style.display='block';document.getElementById('q2-family-text').textContent=d.familyText;}
+  else fam.style.display='none';
+  renderChoices('q2-choices',d.choices,handleQ2);
+}
+
+function renderChoices(id,choices,handler){
+  const el=document.getElementById(id);el.innerHTML='';
+  const shuffled=choices.slice();
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  shuffled.forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.setAttribute('aria-label','Option '+(i+1)+': '+ch.text);
+    btn.innerHTML='<div class="cbullet" aria-hidden="true"></div><span class="ctext">'+esc(ch.text)+'</span>';
+    btn.onclick=()=>{
+      [...el.querySelectorAll('.choice-btn')].forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      setTimeout(()=>handler(ch),220);
+    };
+    el.appendChild(btn);
+  });
+}
+
+function handleQ1(ch){
+  const chosen=document.getElementById('fb1-chosen');
+  chosen.textContent=ch.text;
+  chosen.classList.toggle('correct',!!ch.correct);
+  chosen.classList.toggle('wrong',!ch.correct);
+  document.getElementById('fb1-text').textContent=ch.feedback;
+  const conseq=document.getElementById('fb1-consequence');
+  const averyEl=document.getElementById('fb1-avery');
+  const takeEl=document.getElementById('fb1-takeaway');
+  const actions=document.getElementById('fb1-actions');
+  conseq.style.display='none';averyEl.style.display='none';takeEl.style.display='none';actions.innerHTML='';
+  if(ch.correct){
+    takeEl.textContent=ch.takeaway||'';takeEl.style.display='block';
+    addBtn(actions,'Continue to Question 2 →',()=>{renderQ2();show('screen-q2');announce('Question 2 of 2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Correct. '+ch.feedback);
+  } else {
+    q1Wrong++;
+    if(ch.consequence){conseq.style.display='block';document.getElementById('fb1-consequence-text').textContent=ch.consequence;}
+    if(q1Wrong>=2&&ch.avery){averyEl.style.display='block';document.getElementById('fb1-avery-text').textContent=ch.avery;}
+    addBtn(actions,'Try again',()=>{renderQ1();show('screen-q1');});
+    addBtn(actions,'Skip to Question 2',()=>{renderQ2();show('screen-q2');announce('Question 2 of 2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Not quite. '+ch.feedback);
+  }
+  show('screen-fb1');
+}
+
+function handleQ2(ch){
+  const chosen=document.getElementById('fb2-chosen');
+  chosen.textContent=ch.text;
+  chosen.classList.toggle('correct',!!ch.correct);
+  chosen.classList.toggle('wrong',!ch.correct);
+  document.getElementById('fb2-text').textContent=ch.feedback;
+  const conseq=document.getElementById('fb2-consequence');
+  const averyEl=document.getElementById('fb2-avery');
+  const takeEl=document.getElementById('fb2-takeaway');
+  const actions=document.getElementById('fb2-actions');
+  conseq.style.display='none';averyEl.style.display='none';takeEl.style.display='none';actions.innerHTML='';
+  if(ch.correct){
+    takeEl.textContent=ch.takeaway||'';takeEl.style.display='block';
+    completed[currentChar]=true;updateHub();
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Correct. '+ch.feedback+' Perspective complete.');
+  } else {
+    q2Wrong++;
+    if(ch.consequence){conseq.style.display='block';document.getElementById('fb2-consequence-text').textContent=ch.consequence;}
+    if(q2Wrong>=2&&ch.avery){averyEl.style.display='block';document.getElementById('fb2-avery-text').textContent=ch.avery;}
+    addBtn(actions,'Try again',()=>{renderQ2();show('screen-q2');});
+    addBtn(actions,'Return to team hub',showHub);
+    announce('Not quite. '+ch.feedback);
+  }
+  show('screen-fb2');
+}
+
+function addBtn(container,label,fn){
+  const btn=document.createElement('button');
+  btn.className='fb-btn';
+  btn.innerHTML='<div class="fbullet" aria-hidden="true"></div><span class="fb-btn-text">'+esc(label)+'</span>';
+  btn.onclick=fn;container.appendChild(btn);
+}
+
+boot();   // populate screens from TABLE
+// No autoplay on load: narration starts only when the learner presses play.
+</script>
+</body>
+</html>
